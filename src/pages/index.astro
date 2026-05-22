@@ -1,5 +1,10 @@
 ---
+import { getSession } from '../lib/session.js';
 
+export const prerender = false;
+
+const session = getSession(Astro.cookies);
+const user = session?.user || null;
 ---
 
 <html lang="en">
@@ -9,9 +14,280 @@
 		<link rel="icon" href="/favicon.ico" />
 		<meta name="viewport" content="width=device-width" />
 		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
+		<title>Threads Sentiment Dashboard</title>
+		<style is:global>
+			:root {
+				--bg: #0f1115;
+				--panel: #161922;
+				--panel-2: #1f2330;
+				--border: #2a2f3d;
+				--text: #e6e8ee;
+				--muted: #9aa3b2;
+				--accent: #7c9cff;
+				--link: #5eead4;
+				--danger: #ff7474;
+			}
+			* { box-sizing: border-box; }
+			html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; }
+			header.site { display: flex; align-items: center; justify-content: space-between; padding: 16px 24px; border-bottom: 1px solid var(--border); min-height: 56px; }
+			header.site h1 { font-size: 18px; margin: 0; }
+			header.site .who { color: var(--muted); font-size: 13px; }
+			header.site .who a { color: var(--accent); }
+			main { max-width: 1100px; margin: 0 auto; padding: 24px; }
+			.login { text-align: center; padding: 80px 16px; }
+			.login a.btn { display: inline-block; padding: 10px 18px; background: var(--accent); color: #0f1115; border-radius: 8px; text-decoration: none; font-weight: 600; }
+			form.search { display: flex; gap: 8px; margin: 0 0 20px; }
+			form.search input[type=text] { flex: 1; padding: 10px 12px; background: var(--panel); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-size: 15px; }
+			form.search button { padding: 10px 16px; background: var(--accent); color: #0f1115; border: 0; border-radius: 8px; font-weight: 600; cursor: pointer; }
+			form.search button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+			.panel { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; margin-bottom: 16px; }
+			.panel-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; gap: 12px; }
+			.panel-header h2 { font-size: 17px; margin: 0; }
+			.panel-header h2 .count { color: var(--muted); font-weight: 400; font-size: 13px; margin-left: 8px; }
+			.panel-header h2 .updated { color: var(--muted); font-weight: 400; font-size: 12px; margin-left: 8px; font-style: italic; }
+			.icon-btn { background: transparent; border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; color: var(--muted); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+			.icon-btn:hover { color: var(--danger); border-color: var(--danger); }
+			.icon-btn svg { width: 16px; height: 16px; }
+
+			.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
+			.card { background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+			.card .label { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; }
+			.card .value { font-size: 16px; margin-top: 4px; word-break: break-word; }
+			.card .value a { color: var(--link); text-decoration: none; border-bottom: 1px dotted rgba(94, 234, 212, 0.4); }
+			.card .value a:hover { border-bottom-color: var(--link); }
+			.card.sentiment .value { font-size: 26px; font-weight: 700; }
+
+			ul.posts { list-style: none; padding: 0; margin: 0; }
+			ul.posts li { background: var(--panel-2); border: 1px solid var(--border); border-left-width: 4px; border-radius: 8px; padding: 10px 12px; margin-bottom: 6px; }
+			ul.posts .meta { color: var(--muted); font-size: 12px; display: flex; justify-content: space-between; margin-bottom: 6px; }
+			ul.posts .meta a { color: var(--accent); text-decoration: none; }
+			ul.posts .text { white-space: pre-wrap; }
+			.empty { color: var(--muted); padding: 12px 0; }
+			.status { color: var(--muted); padding: 12px 0; }
+			.error { color: var(--danger); padding: 12px; background: rgba(255, 116, 116, 0.08); border: 1px solid rgba(255, 116, 116, 0.3); border-radius: 8px; margin-bottom: 16px; }
+			footer.site { border-top: 1px solid var(--border); padding: 20px 24px; color: var(--muted); font-size: 13px; display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; margin-top: 40px; }
+			footer.site a { color: var(--link); text-decoration: none; }
+		</style>
 	</head>
 	<body>
-		<h1>Astro</h1>
+		<header class="site">
+			<h1>Threads Sentiment Dashboard</h1>
+			<div class="who">
+				{user && (
+					<span>@{user.username} · <a href="/api/auth/logout">log out</a></span>
+				)}
+			</div>
+		</header>
+
+		<main>
+			{!user && (
+				<div class="login">
+					<p>Sign in with Threads to start tracking keyword sentiment.</p>
+					<p><a class="btn" href="/api/auth/login">Sign in with Threads</a></p>
+				</div>
+			)}
+
+			{user && (
+				<>
+					<form class="search" id="search-form">
+						<input type="text" id="keyword" name="q" placeholder="Add a keyword to track (e.g. astro)" autocomplete="off" required />
+						<button type="submit" id="search-btn">Search</button>
+					</form>
+
+					<div id="error" class="error" hidden></div>
+					<div id="status" class="status" hidden>Searching the Threads…</div>
+
+					<div id="panels"></div>
+				</>
+			)}
+		</main>
+
+		<footer class="site">
+			<a href="/privacy">Privacy</a>
+			<a href="/terms">Terms</a>
+			<a href="/data-deletion">Data deletion</a>
+		</footer>
+
+		<template id="panel-template">
+			<article class="panel">
+				<header class="panel-header">
+					<h2><span class="title"></span><span class="count"></span><span class="updated"></span></h2>
+					<button class="icon-btn delete-btn" type="button" aria-label="Delete panel" title="Delete panel">
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<polyline points="3 6 5 6 21 6"></polyline>
+							<path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+							<path d="M10 11v6"></path>
+							<path d="M14 11v6"></path>
+							<path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+						</svg>
+					</button>
+				</header>
+				<div class="cards">
+					<div class="card">
+						<div class="label">Earliest match</div>
+						<div class="value card-earliest">—</div>
+					</div>
+					<div class="card">
+						<div class="label">Most recent match</div>
+						<div class="value card-latest">—</div>
+					</div>
+					<div class="card sentiment card-avg">
+						<div class="label">Average sentiment</div>
+						<div class="value card-avg-value">—</div>
+					</div>
+				</div>
+				<ul class="posts"></ul>
+				<div class="empty" hidden>No matching threads found. The internet is, apparently, silent on this one.</div>
+			</article>
+		</template>
+
+		<script>
+			function sentimentColor(score) {
+				const c = Math.max(-1, Math.min(1, score));
+				const hue = (c + 1) * 60;
+				return `hsl(${hue}, 70%, 45%)`;
+			}
+
+			function fmtDate(iso) {
+				if (!iso) return '—';
+				return new Date(iso).toLocaleString();
+			}
+
+			function escapeHtml(s) {
+				return String(s ?? '').replace(/[&<>"']/g, (c) => ({
+					'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+				}[c]));
+			}
+
+			const MAX_PANELS = 10;
+			const PLACEHOLDER_DEFAULT = 'Add a keyword to track (e.g. astro)';
+			const PLACEHOLDER_AT_CAP = 'Only 10 searches may be done at once.';
+
+			function updateSearchAvailability() {
+				const input = document.getElementById('keyword');
+				const btn = document.getElementById('search-btn');
+				if (!input || !btn) return;
+				const atCap = document.getElementById('panels').children.length >= MAX_PANELS;
+				input.disabled = atCap;
+				btn.disabled = atCap;
+				input.placeholder = atCap ? PLACEHOLDER_AT_CAP : PLACEHOLDER_DEFAULT;
+			}
+
+			const form = document.getElementById('search-form');
+			if (form) {
+				form.addEventListener('submit', async (ev) => {
+					ev.preventDefault();
+					if (document.getElementById('panels').children.length >= MAX_PANELS) return;
+
+					const input = document.getElementById('keyword');
+					const q = input.value.trim();
+					if (!q) return;
+
+					const btn = document.getElementById('search-btn');
+					const statusEl = document.getElementById('status');
+					const errorEl = document.getElementById('error');
+					btn.disabled = true;
+					errorEl.hidden = true;
+					statusEl.hidden = false;
+
+					try {
+						const data = await fetchSearch(q);
+						addPanel(q, data);
+						input.value = '';
+						input.focus();
+					} catch (err) {
+						errorEl.textContent = `Search failed: ${err.message}`;
+						errorEl.hidden = false;
+					} finally {
+						statusEl.hidden = true;
+						updateSearchAvailability();
+					}
+				});
+			}
+
+			async function fetchSearch(q) {
+				const res = await fetch(`/api/search?q=${encodeURIComponent(q)}`);
+				const data = await res.json();
+				if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+				return data;
+			}
+
+			const REFRESH_MS = 10 * 60_000;
+
+			function addPanel(query, data) {
+				const tpl = document.getElementById('panel-template');
+				const panel = tpl.content.firstElementChild.cloneNode(true);
+
+				panel.querySelector('.title').textContent = `"${query}"`;
+				renderPanelContents(panel, data);
+
+				const intervalId = setInterval(() => refreshPanel(panel, query), REFRESH_MS);
+
+				panel.querySelector('.delete-btn').addEventListener('click', () => {
+					clearInterval(intervalId);
+					panel.remove();
+					updateSearchAvailability();
+				});
+
+				const container = document.getElementById('panels');
+				container.prepend(panel);
+				updateSearchAvailability();
+			}
+
+			async function refreshPanel(panel, query) {
+				if (!panel.isConnected) return;
+				try {
+					const data = await fetchSearch(query);
+					if (!panel.isConnected) return;
+					renderPanelContents(panel, data);
+				} catch (err) {
+					console.error(`refresh failed for "${query}":`, err);
+				}
+			}
+
+			function renderPanelContents(panel, data) {
+				panel.querySelector('.count').textContent = `${data.count} match${data.count === 1 ? '' : 'es'}`;
+				panel.querySelector('.updated').textContent = `· updated ${new Date().toLocaleTimeString()}`;
+
+				const s = data.stats;
+				panel.querySelector('.card-earliest').innerHTML = s.earliest
+					? `<a href="${escapeHtml(s.earliest.permalink)}" target="_blank" rel="noopener">${escapeHtml(fmtDate(s.earliest.timestamp))}</a>`
+					: '—';
+				panel.querySelector('.card-latest').innerHTML = s.latest
+					? `<a href="${escapeHtml(s.latest.permalink)}" target="_blank" rel="noopener">${escapeHtml(fmtDate(s.latest.timestamp))}</a>`
+					: '—';
+
+				const avg = s.average || 0;
+				const avgValueEl = panel.querySelector('.card-avg-value');
+				const avgCardEl = panel.querySelector('.card-avg');
+				avgValueEl.textContent = data.count ? avg.toFixed(3) : '—';
+				avgValueEl.style.color = data.count ? sentimentColor(avg) : '';
+				avgCardEl.style.borderColor = data.count ? sentimentColor(avg) : '';
+
+				const postsEl = panel.querySelector('.posts');
+				const emptyEl = panel.querySelector('.empty');
+				postsEl.innerHTML = '';
+				if (!data.posts.length) {
+					emptyEl.hidden = false;
+					return;
+				}
+				emptyEl.hidden = true;
+
+				const sorted = [...data.posts].sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+				for (const p of sorted) {
+					const li = document.createElement('li');
+					li.style.borderLeftColor = sentimentColor(p.sentiment);
+					li.innerHTML = `
+						<div class="meta">
+							<span>@${escapeHtml(p.username || 'unknown')} · ${escapeHtml(fmtDate(p.timestamp))} · sentiment ${p.sentiment.toFixed(2)}</span>
+							<a href="${escapeHtml(p.permalink || '#')}" target="_blank" rel="noopener">view</a>
+						</div>
+						<div class="text">${escapeHtml(p.text)}</div>
+					`;
+					postsEl.appendChild(li);
+				}
+			}
+		</script>
 	</body>
 </html>

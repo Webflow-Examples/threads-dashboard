@@ -1,0 +1,52 @@
+---
+const { title } = Astro.props;
+---
+
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="icon" href="/favicon.ico" />
+		<meta name="viewport" content="width=device-width" />
+		<meta name="generator" content={Astro.generator} />
+		<title>{title} · Threads Sentiment Dashboard</title>
+		<style>
+			:root {
+				--bg: #0f1115;
+				--panel: #161922;
+				--border: #2a2f3d;
+				--text: #e6e8ee;
+				--muted: #9aa3b2;
+				--accent: #7c9cff;
+				--link: #5eead4;
+			}
+			* { box-sizing: border-box; }
+			html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font: 15px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; }
+			a { color: var(--link); }
+			header.site { display: flex; align-items: center; justify-content: space-between; padding: 16px 24px; border-bottom: 1px solid var(--border); min-height: 56px; }
+			header.site h1 { font-size: 18px; margin: 0; }
+			header.site h1 a { color: var(--text); text-decoration: none; }
+			main { max-width: 760px; margin: 0 auto; padding: 32px 24px 80px; }
+			main h2 { margin-top: 0; }
+			main h3 { margin-top: 28px; color: var(--text); }
+			main p, main li { color: var(--text); }
+			main .muted { color: var(--muted); font-size: 13px; }
+			main code { background: var(--panel); border: 1px solid var(--border); border-radius: 4px; padding: 1px 5px; font-size: 13px; }
+			footer.site { border-top: 1px solid var(--border); padding: 20px 24px; color: var(--muted); font-size: 13px; display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
+		</style>
+	</head>
+	<body>
+		<header class="site">
+			<h1><a href="/">Threads Sentiment Dashboard</a></h1>
+		</header>
+		<main>
+			<slot />
+		</main>
+		<footer class="site">
+			<a href="/">Dashboard</a>
+			<a href="/privacy">Privacy</a>
+			<a href="/terms">Terms</a>
+			<a href="/data-deletion">Data deletion</a>
+		</footer>
+	</body>
+</html>

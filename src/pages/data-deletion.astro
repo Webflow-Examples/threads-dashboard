@@ -1,0 +1,58 @@
+---
+import Legal from '../layouts/Legal.astro';
+---
+<Legal title="Data Deletion Instructions">
+	<h2>Data Deletion Instructions</h2>
+	<p class="muted">Last updated: 2026-05-22</p>
+
+	<p>
+		Threads Sentiment Dashboard does not keep a server-side database, user
+		account, or search history. The only data the app holds about you is your
+		Threads access token, stored in a single HTTP-only cookie in your browser.
+		Deleting that cookie deletes everything the app has about you.
+	</p>
+
+	<h3>Delete your data from this app</h3>
+	<p>You have three options, each of which fully removes your data:</p>
+	<ol>
+		<li>
+			<strong>Use the log-out link.</strong> While signed in, click "log out"
+			in the top-right corner of the dashboard, or open
+			<code>/api/auth/logout</code> directly. This clears the session cookie
+			immediately.
+		</li>
+		<li>
+			<strong>Clear the cookie yourself.</strong> In your browser's developer
+			tools or site settings, delete the cookie named <code>tsd_session</code>
+			for this site.
+		</li>
+		<li>
+			<strong>Email a deletion request.</strong> If you'd like written
+			confirmation, email
+			<a href="mailto:raymondcamden@gmail.com">raymondcamden@gmail.com</a> from the
+			email associated with your Threads account. Because the app has no
+			server-side record of you, the response will confirm that there was
+			nothing additional to delete on our side.
+		</li>
+	</ol>
+
+	<h3>Revoke the app's access on Threads</h3>
+	<p>
+		For belt-and-suspenders, you can also revoke the app's access token
+		directly with Threads:
+	</p>
+	<ol>
+		<li>Open <a href="https://www.threads.net/settings/account" target="_blank" rel="noopener">Threads → Settings → Account → Website permissions</a>.</li>
+		<li>Find "Threads Sentiment Dashboard" in the list of connected apps.</li>
+		<li>Click "Remove" to revoke the access token.</li>
+	</ol>
+	<p>
+		Once the token is revoked, even the copy in your browser cookie is
+		useless — the Threads API will reject it.
+	</p>
+
+	<h3>Contact</h3>
+	<p>
+		Questions or trouble: <a href="mailto:raymondcamden@gmail.com">raymondcamden@gmail.com</a>.
+	</p>
+</Legal>

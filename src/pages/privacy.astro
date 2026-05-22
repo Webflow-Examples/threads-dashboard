@@ -1,0 +1,71 @@
+---
+import Legal from '../layouts/Legal.astro';
+---
+<Legal title="Privacy Policy">
+	<h2>Privacy Policy</h2>
+	<p class="muted">Last updated: 2026-05-22</p>
+
+	<p>
+		Threads Sentiment Dashboard ("the app") is a tool that lets a signed-in
+		Threads user search for keywords across public Threads and view a simple
+		sentiment summary. This policy describes the limited data the app handles.
+	</p>
+
+	<h3>What we collect</h3>
+	<p>
+		When you sign in with Threads, Meta returns an OAuth access token. The app
+		stores that token in a single HTTP-only cookie in your browser
+		(<code>tsd_session</code>) along with your Threads user ID, username, and
+		display name. That's it. We do not collect, log, or analyze the content of
+		your searches, the Threads returned to you, your IP address, or any other
+		personal information.
+	</p>
+
+	<h3>Where it's stored</h3>
+	<p>
+		Everything lives in the cookie on your device. The app does not maintain a
+		server-side database, user record, search history, or analytics store. No
+		copy of your access token leaves your browser except when the app uses it
+		to call the Threads API on your behalf during a request you initiated.
+	</p>
+
+	<h3>How long we keep it</h3>
+	<p>
+		The cookie has a maximum lifetime of 30 days, or until the Threads access
+		token expires — whichever comes first. Logging out, clearing your browser
+		cookies, or letting the session expire removes the token entirely. There
+		is nothing else to delete because nothing else is stored.
+	</p>
+
+	<h3>Who we share it with</h3>
+	<p>
+		Nobody. The app does not sell, share, or transmit your data to any third
+		party. The only outbound calls the app makes are to Meta's Threads API at
+		<code>graph.threads.net</code>, using the access token you provided, to
+		return search results to you.
+	</p>
+
+	<h3>Cookies</h3>
+	<p>
+		The app uses one cookie (<code>tsd_session</code>) for session management
+		and a short-lived cookie (<code>tsd_oauth_state</code>) for CSRF protection
+		during sign-in. No analytics, advertising, or tracking cookies are used.
+	</p>
+
+	<h3>Children</h3>
+	<p>
+		The app is not directed at children under 13 and we do not knowingly
+		collect data from them.
+	</p>
+
+	<h3>Changes</h3>
+	<p>
+		If this policy changes, the "Last updated" date at the top of this page
+		will change with it.
+	</p>
+
+	<h3>Contact</h3>
+	<p>
+		Questions or concerns: <a href="mailto:raymondcamden@gmail.com">raymondcamden@gmail.com</a>.
+	</p>
+</Legal>
